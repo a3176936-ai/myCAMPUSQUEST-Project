@@ -1,4 +1,4 @@
-import { Link, Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { Link, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import Layout from "./layouts/Layout";
 import { useAuth } from "./context/AuthContext";
 import Login from "./pages/Login";
@@ -14,11 +14,21 @@ import CompanyDetails from "./pages/CompanyDetails";
 import LostFound from "./pages/LostFound";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
-import { PageHeading } from "./components/UI";
+import Welcome from "./pages/Welcome";
+import TeacherDashboard from "./pages/TeacherDashboard";
+import TeachersCorner from "./pages/TeachersCorner";
+import TeacherApproval from "./pages/TeacherApproval";
+import SupabaseTest from "./pages/SupabaseTest";
+import { PageHeading, Spinner } from "./components/UI";
 
-function ProtectedRoutes() {
-  const { isAuthenticated } = useAuth();
-  return isAuthenticated ? <Outlet /> : <Navigate to="/login" replace />;
+function ProtectedRoutes({ roles }) {
+  const { isAuthenticated, user } = useAuth();
+  if (!isAuthenticated) return <Navigate to={`/login?role=${roles[0]}`} replace />;
+  if (user.role === "teacher" && user.status !== "active") {
+    return <Navigate to="/teacher-approval" replace />;
+  }
+  if (!roles.includes(user.role)) return <Navigate to={user.role === "teacher" ? "/teacher-dashboard" : "/dashboard"} replace />;
+  return <Outlet />;
 }
 
 function NotFound() {
@@ -26,14 +36,24 @@ function NotFound() {
 }
 
 export default function App() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user, loading, authError } = useAuth();
+  const location = useLocation();
+  const isSupabaseTest = location.pathname === "/supabase-test";
+
+  const home = user?.role === "teacher"
+    ? user.status === "active" ? "/teacher-dashboard" : "/teacher-approval"
+    : "/dashboard";
+  if (!isSupabaseTest && loading) return <Spinner label="Checking your Supabase session" />;
+  if (!isSupabaseTest && authError) return <div className="auth-page"><section className="auth-card" role="alert"><PageHeading title="Could not connect your account" description={authError} /><button className="button button-primary" type="button" onClick={() => window.location.reload()}>Retry</button></section></div>;
   return (
     <Routes>
-      <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login />} />
-      <Route path="/register" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Register />} />
-      <Route element={<ProtectedRoutes />}>
+      <Route path="/" element={isAuthenticated ? <Navigate to={home} replace /> : <Welcome />} />
+      <Route path="/login" element={isAuthenticated ? <Navigate to={home} replace /> : <Login />} />
+      <Route path="/register" element={isAuthenticated ? <Navigate to={home} replace /> : <Register />} />
+      <Route path="/teacher-approval" element={<TeacherApproval />} />
+      <Route path="/supabase-test" element={<SupabaseTest />} />
+      <Route element={<ProtectedRoutes roles={["student"]} />}>
         <Route element={<Layout />}>
-          <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="academics" element={<Academics />} />
           <Route path="timetable" element={<Timetable />} />
@@ -45,6 +65,12 @@ export default function App() {
           <Route path="lost-found" element={<LostFound />} />
           <Route path="profile" element={<Profile />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="teachers-corner" element={<TeachersCorner />} />
+        </Route>
+      </Route>
+      <Route element={<ProtectedRoutes roles={["teacher"]} />}>
+        <Route element={<Layout />}>
+          <Route path="teacher-dashboard" element={<TeacherDashboard />} />
         </Route>
       </Route>
       <Route path="*" element={<NotFound />} />

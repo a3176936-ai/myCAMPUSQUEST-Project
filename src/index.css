@@ -400,6 +400,45 @@ select.input option { color: var(--text); background: var(--surface); }
 .register-card .auth-form { margin-top: 19px; }
 .register-card .auth-switch { margin-top: 18px; }
 .register-card .auth-disclaimer { max-width: 480px; margin-right: auto; margin-left: auto; }
+.welcome-card { width: min(520px, 100%); }
+.welcome-role-list { display: grid; gap: 12px; margin-top: 21px; }
+.welcome-role { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-raised); }
+.welcome-role h2 { margin: 0; font-size: 15px; }
+.welcome-role .eyebrow { margin-bottom: 5px; }
+.welcome-role .text-link { justify-self: center; }
+.portal-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 17px; }
+.portal-tabs .button { min-height: 35px; }
+.portal-form-card { margin-bottom: 14px; }
+.file-input { padding: 8px; }
+.portal-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 13px 2px; border-top: 1px solid var(--border); }
+.portal-row > div:first-child { display: grid; min-width: 0; gap: 5px; }
+.portal-row strong, .doubt-item strong, .student-doubt strong { font-size: 11px; }
+.portal-row p, .doubt-item > p, .student-doubt > p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.portal-row small, .doubt-heading small { color: var(--subtle); font-size: 9px; line-height: 1.5; }
+.portal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+.portal-actions .button, .portal-row .button { min-height: 33px; }
+.doubt-item, .student-doubt { padding: 15px 2px; border-top: 1px solid var(--border); }
+.doubt-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
+.doubt-heading > div { display: grid; gap: 4px; }
+.doubt-reply { margin-top: 10px; padding: 11px; border-left: 2px solid var(--cyan); border-radius: 0 8px 8px 0; background: var(--surface-raised); }
+.doubt-reply strong { color: var(--cyan); font-size: 9px; }
+.doubt-reply p { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.teacher-search { max-width: 380px; margin-bottom: 15px; }
+.teacher-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.teacher-card { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 11px; padding: 13px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-raised); }
+.teacher-card .profile-avatar { width: 43px; height: 43px; margin: 0; font-size: 13px; }
+.teacher-card h3 { margin: 0 0 4px; font-size: 11px; }
+.teacher-card p { margin: 0 0 4px; font-size: 9px; }
+.teacher-card small { color: var(--subtle); font-size: 9px; }
+.teacher-card .button { min-height: 32px; padding: 0 9px; font-size: 9px; }
+.teacher-material-list { margin-top: 9px; }
+.announcement-row { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 13px; padding: 15px 2px; border-top: 1px solid var(--border); }
+.announcement-date { display: grid; min-height: 44px; place-items: center; align-content: center; border-radius: 9px; color: var(--cyan); background: rgba(91, 227, 220, .09); font-size: 9px; font-weight: 700; }
+.announcement-row h3 { margin: 0 0 5px; font-size: 11px; }
+.announcement-row p { margin: 0 0 5px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.announcement-row small { color: var(--subtle); font-size: 9px; }
+.teacher-corner-columns { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 14px; margin-top: 14px; }
+.student-doubt + .student-doubt { border-top: 1px solid var(--border); }
 
 @media (min-width: 1200px) {
   .auth-page:not(.register-page) { justify-content: flex-start; gap: 9vw; padding-left: 13vw; }
@@ -440,6 +479,8 @@ select.input option { color: var(--text); background: var(--surface); }
   .welcome-banner > div:first-child { position: relative; z-index: 1; }
   .welcome-banner h2 { font-size: 27px; }
   .dashboard-columns, .detail-columns, .profile-layout { grid-template-columns: 1fr; }
+  .teacher-corner-columns { grid-template-columns: 1fr; }
+  .teacher-grid { grid-template-columns: 1fr; }
   .profile-activity-grid { grid-template-columns: 1fr; }
   .company-mini-grid { grid-template-columns: 1fr; }
   .academic-overview { grid-template-columns: 1fr 1fr; }

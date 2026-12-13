@@ -17,6 +17,21 @@ const questSlice = createSlice({
   name: "quests",
   initialState: readInitialState(),
   reducers: {
+    questCatalogLoaded(state, action) {
+      const savedQuests = new Map(state.items.map((quest) => [quest.id, quest]));
+      const userQuests = state.items.filter((quest) => quest.id.startsWith("q-"));
+      state.items = [
+        ...action.payload.map((quest) => {
+          const savedQuest = savedQuests.get(quest.id);
+          return {
+            ...quest,
+            completed: savedQuest?.completed || false,
+            completedAt: savedQuest?.completedAt,
+          };
+        }),
+        ...userQuests,
+      ];
+    },
     questAdded(state, action) {
       state.items.unshift({ ...action.payload, id: `q-${Date.now()}`, completed: false });
     },
@@ -30,5 +45,5 @@ const questSlice = createSlice({
   },
 });
 
-export const { questAdded, questCompleted } = questSlice.actions;
+export const { questAdded, questCatalogLoaded, questCompleted } = questSlice.actions;
 export default questSlice.reducer;

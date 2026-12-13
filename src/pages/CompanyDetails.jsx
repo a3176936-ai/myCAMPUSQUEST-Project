@@ -1,10 +1,30 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Card, PageHeading } from "../components/UI";
-import { companies } from "../data/mockData";
+import { Button, Card, PageHeading, Spinner } from "../components/UI";
+import { getCompany } from "../services/campusService";
 
 export default function CompanyDetails() {
   const { companyId } = useParams();
-  const company = companies.find((item) => item.id === companyId);
+  const [company, setCompany] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+  async function loadCompany() {
+    setLoading(true);
+    setLoadError("");
+    try {
+      setCompany(await getCompany(companyId));
+    } catch (error) {
+      setLoadError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => { void loadCompany(); }, [companyId]);
+
+  if (loading) return <Spinner label="Loading company details" />;
+  if (loadError) return <div className="error-state"><strong>Couldn’t load company details</strong><p>{loadError}</p><Button type="button" variant="secondary" onClick={loadCompany}>Retry</Button></div>;
   if (!company) return <div className="page"><PageHeading title="Company not found" description="This company visit may have moved." /><Link className="button button-primary" to="/companies">Back to company visits</Link></div>;
 
   return (

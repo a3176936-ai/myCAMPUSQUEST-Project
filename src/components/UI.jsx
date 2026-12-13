@@ -41,8 +41,8 @@ export function PageHeading({ eyebrow, title, description, action }) {
   );
 }
 
-export function Card({ children, className = "" }) {
-  return <section className={`card ${className}`.trim()}>{children}</section>;
+export function Card({ children, className = "", ...props }) {
+  return <section className={`card ${className}`.trim()} {...props}>{children}</section>;
 }
 
 export function EmptyState({ title, description, action }) {

@@ -13,7 +13,7 @@ export default function Profile() {
   function change(event) {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
   }
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
     const nextErrors = {};
     if (!form.name.trim()) nextErrors.name = "Enter your name.";
@@ -21,8 +21,12 @@ export default function Profile() {
     if (form.bio.length > 180) nextErrors.bio = "Keep your bio under 180 characters.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
-    updateProfile({ ...form, name: form.name.trim(), bio: form.bio.trim() });
-    notify("Your profile has been updated.", "success");
+    try {
+      await updateProfile({ ...form, name: form.name.trim(), bio: form.bio.trim() });
+      notify("Your profile has been updated.", "success");
+    } catch (error) {
+      notify(error.message, "error");
+    }
   }
   const initials = student.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
   const completedQuests = items.filter((quest) => quest.completed);

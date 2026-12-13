@@ -1,50 +1,117 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { initialStudent } from "../data/mockData";
+import { loginAccount, registerAccount, updateAccount, getCurrentProfile } from "../services/portalService";
+import { supabase } from "../services/supabaseClient";
 
 const AuthContext = createContext(null);
-const STORAGE_KEY = "campusquest-react-student";
-
-function readStudent() {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (!stored) return null;
-  try {
-    return JSON.parse(stored);
-  } catch (error) {
-    console.error("Could not read the saved student profile.", error);
-    localStorage.removeItem(STORAGE_KEY);
-    return null;
-  }
-}
 
 export function AuthProvider({ children }) {
-  const [student, setStudent] = useState(readStudent);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState("");
 
   useEffect(() => {
-    if (student) localStorage.setItem(STORAGE_KEY, JSON.stringify(student));
-    else localStorage.removeItem(STORAGE_KEY);
-  }, [student]);
+    let active = true;
+    let authEventSeen = false;
+    let profileRequest = 0;
+    const syncSession = async (session, requestId) => {
+      if (!session?.user) {
+        if (active && requestId === profileRequest) {
+          setUser(null);
+          setAuthError("");
+          setLoading(false);
+        }
+        return;
+      }
+      try {
+        const profile = await getCurrentProfile(session.user.id);
+        if (!active || requestId !== profileRequest) return;
+        if (profile.status !== "active") {
+          if (active && requestId === profileRequest) {
+            setUser(null);
+            setAuthError("");
+          }
+          const { error } = await supabase.auth.signOut();
+          if (error) throw new Error(`This account is not active and could not be signed out: ${error.message}`);
+          return;
+        }
+        if (active && requestId === profileRequest) {
+          setUser(profile);
+          setAuthError("");
+        }
+      } catch (error) {
+        if (active && requestId === profileRequest) {
+          setUser(null);
+          setAuthError(`Unable to load your Supabase profile: ${error.message}`);
+        }
+      } finally {
+        if (active && requestId === profileRequest) setLoading(false);
+      }
+    };
+
+    const handleSessionError = (error) => {
+      const requestId = ++profileRequest;
+      console.error("Could not restore the Supabase session.", error);
+      if (active && requestId === profileRequest) {
+        setAuthError(`Could not restore your Supabase session: ${error.message}`);
+        setLoading(false);
+      }
+    };
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active || authEventSeen) return;
+      if (error) {
+        handleSessionError(error);
+        return;
+      }
+      const requestId = ++profileRequest;
+      void syncSession(data.session, requestId);
+    }).catch((error) => {
+      if (active && !authEventSeen) handleSessionError(error);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      authEventSeen = true;
+      const requestId = ++profileRequest;
+      window.setTimeout(() => {
+        if (active && requestId === profileRequest) void syncSession(session, requestId);
+      }, 0);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const value = useMemo(() => ({
-    student,
-    isAuthenticated: Boolean(student),
-    login(email) {
-      const normalizedEmail = email.trim().toLowerCase();
-      setStudent((current) => ({
-        ...(current || initialStudent),
-        email: normalizedEmail,
-        name: current?.email === normalizedEmail ? current.name : initialStudent.name,
-      }));
+    user,
+    student: user?.role === "student" ? user : null,
+    isAuthenticated: Boolean(user),
+    loading,
+    authError,
+    async login(email, password, role = "student") {
+      const signedInUser = await loginAccount(email, password, role);
+      setUser(signedInUser);
+      setAuthError("");
+      return signedInUser;
     },
-    register(details) {
-      setStudent({ ...initialStudent, ...details, email: details.email.trim().toLowerCase() });
+    async register(details) {
+      const result = await registerAccount(details);
+      if (result.user) setUser(result.user);
+      return result;
     },
-    updateProfile(updates) {
-      setStudent((current) => current ? { ...current, ...updates } : current);
+    async updateProfile(updates) {
+      if (!user) throw new Error("Sign in again to edit your profile.");
+      const updatedUser = await updateAccount(user._id, updates);
+      setUser(updatedUser);
+      return updatedUser;
     },
-    logout() {
-      setStudent(null);
+    async logout() {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw new Error(`Unable to sign out: ${error.message}`);
+      setUser(null);
     },
-  }), [student]);
+  }), [user, loading, authError]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

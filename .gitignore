@@ -1,3 +1,8 @@
 node_modules/
 dist/
 .vite/
+server/.env
+server/uploads/
+.env
+.env.*
+!.env.example
